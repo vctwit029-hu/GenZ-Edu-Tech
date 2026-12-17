@@ -69,7 +69,8 @@ const portfolioProjects = [
   { name: 'Smart Tally Path', url: 'https://smart-tally-path.base44.app' },
   { name: 'SARA CATERING', url: 'https://sara-catering.vercel.app' },
   { name: 'LUXORA Luxury Resort', url: 'https://luxora-luxury-resort-rnegpx10n-gen-z-edu-tech.vercel.app' },
-  { name: 'Ratnesh Sharma Photography', url: 'https://ratnesh-photography-3d.vercel.app' }
+  { name: 'Ratnesh Sharma Photography', url: 'https://ratnesh-photography-3d.vercel.app' },
+  { name: 'The Royal Kitchen — Indian Restaurant', url: 'https://the-royal-kitchen-five.vercel.app' }
 ];
 
 const filters = ['All', 'Digital Skills', 'Programming', 'Career Skills', 'Placement Preparation', 'Languages'];
