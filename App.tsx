@@ -70,7 +70,8 @@ const portfolioProjects = [
   { name: 'SARA CATERING', url: 'https://sara-catering.vercel.app' },
   { name: 'LUXORA Luxury Resort', url: 'https://luxora-luxury-resort-rnegpx10n-gen-z-edu-tech.vercel.app' },
   { name: 'Ratnesh Sharma Photography', url: 'https://ratnesh-photography-3d.vercel.app' },
-  { name: 'The Royal Kitchen — Indian Restaurant', url: 'https://the-royal-kitchen-five.vercel.app' }
+  { name: 'The Royal Kitchen — Indian Restaurant', url: 'https://the-royal-kitchen-five.vercel.app' },
+  { name: 'KAARAM & CO. — Indian Pickles', url: 'https://kaaram-co.vercel.app' }
 ];
 
 const filters = ['All', 'Digital Skills', 'Programming', 'Career Skills', 'Placement Preparation', 'Languages'];
@@ -493,7 +494,7 @@ export default function App() {
               <span className="developer-stat-label">Projects completed</span>
             </div>
             <div className="developer-stat">
-              <span className="developer-stat-number">06</span>
+              <span className="developer-stat-number">08</span>
               <span className="developer-stat-label">Live sample projects showcased</span>
             </div>
             <p className="developer-stats-note">A small selection of our work is featured in the portfolio above.</p>
