@@ -7,6 +7,7 @@ import {
 import companyLogo from './assets/genz-logo.png';
 import founderPhoto from './assets/founder-megadharshini.png';
 import ThreeHero from './ThreeHero';
+import Internships from './Internships';
 import './index.css';
 
 const PHONE = '916369216076';
@@ -137,6 +138,7 @@ export default function App() {
   const navLinks = [
     ['About', '#about'],
     ['Courses', '#courses'],
+    ['Internships', '#internships'],
     ['CRT', '#crt'],
     ['Why Us', '#why-us'],
     ['GenZ Developers', '#developers'],
@@ -231,6 +233,8 @@ export default function App() {
           <div><strong>Community impact</strong><span>Grow together</span></div>
         </div>
       </section>
+
+      <Internships />
 
       <section className="section about-section" id="about">
         <div className="site-container about-grid">
