@@ -4,7 +4,7 @@ import './Internships.css';
 
 type Group = 'IT Internships' | 'Non-IT Internships' | 'Medical & Healthcare';
 type Course = { name: string; group: Group; duration: '1 Month' | '2 Months' | '3 Months' | '6 Months'; level: 'Beginner' | 'Intermediate' | 'Advanced'; summary: string };
-const feeByDuration = { '1 Month': 1499, '2 Months': 2499, '3 Months': 3499, '6 Months': 5999 };
+const feeByDuration = { '1 Month': 2000, '2 Months': 2000, '3 Months': 2000, '6 Months': 2000 };
 const itNames = [
 'Frontend Web Development','Backend Development','Full Stack Development','Python Programming','Java Programming','Mobile Application Development','Artificial Intelligence','Machine Learning','Data Science','Data Analytics','Generative AI & Prompt Engineering','Cybersecurity','Ethical Hacking (Controlled Lab Training)','AWS Cloud Computing','DevOps Engineering','Computer Networking','Linux Administration','Database Management','UI/UX Design','Software Testing & Quality Assurance','API Testing','Internet of Things (IoT)','Embedded Systems','Blockchain Development','Game Development'
 ];
@@ -31,9 +31,9 @@ const makeCourses = (names: string[], group: Group): Course[] => names.map((name
 }));
 const courses = [...makeCourses(itNames, 'IT Internships'), ...makeCourses(nonItNames, 'Non-IT Internships'), ...makeCourses(medicalNames, 'Medical & Healthcare')];
 const golden = [
- { name: 'Career Development Programme', duration: '1 Month', fee: 999, modules: ['Resume and CV Development','LinkedIn Profile Optimisation','Professional Communication','Business Communication','Aptitude Preparation','Time Management','Workplace Etiquette','Personal Branding','Professional Email Writing','Confidence Building'], outcome: 'Develop professional readiness and job-search skills.' },
- { name: 'Placement Guidance Programme', duration: '2 Months', fee: 1499, modules: ['Placement Preparation','Technical Interview Preparation','HR Interview Preparation','Mock Interviews','Group Discussion Practice','Quantitative Aptitude','Logical Reasoning','Verbal Ability','Company Research','Job Application Strategy','Interview Feedback','Resume Shortlisting Preparation'], outcome: 'Receive structured placement preparation and job-search guidance. Employment is not guaranteed.' },
- { name: 'Freelancing & Entrepreneurship Programme', duration: '2 Months', fee: 1999, modules: ['Introduction to Freelancing','Finding Freelance Opportunities','Portfolio Development','Personal Branding','Client Communication','Proposal Writing','Pricing and Negotiation','Project Management','Client Acquisition','Freelancing Platforms','Payment and Invoicing Basics','Business Development'], outcome: 'Learn to develop independent freelance services and build a professional portfolio. Clients or income are not guaranteed.' }
+ { name: 'Career Development Programme', duration: '1 Month', fee: 2000, modules: ['Resume and CV Development','LinkedIn Profile Optimisation','Professional Communication','Business Communication','Aptitude Preparation','Time Management','Workplace Etiquette','Personal Branding','Professional Email Writing','Confidence Building'], outcome: 'Develop professional readiness and job-search skills.' },
+ { name: 'Placement Guidance Programme', duration: '2 Months', fee: 2000, modules: ['Placement Preparation','Technical Interview Preparation','HR Interview Preparation','Mock Interviews','Group Discussion Practice','Quantitative Aptitude','Logical Reasoning','Verbal Ability','Company Research','Job Application Strategy','Interview Feedback','Resume Shortlisting Preparation'], outcome: 'Receive structured placement preparation and job-search guidance. Employment is not guaranteed.' },
+ { name: 'Freelancing & Entrepreneurship Programme', duration: '2 Months', fee: 2000, modules: ['Introduction to Freelancing','Finding Freelance Opportunities','Portfolio Development','Personal Branding','Client Communication','Proposal Writing','Pricing and Negotiation','Project Management','Client Acquisition','Freelancing Platforms','Payment and Invoicing Basics','Business Development'], outcome: 'Learn to develop independent freelance services and build a professional portfolio. Clients or income are not guaranteed.' }
 ];
 const money = (value: number) => '₹' + value.toLocaleString('en-IN');
 const wa = (message: string) => 'https://wa.me/916369216076?text=' + encodeURIComponent(message);
@@ -81,7 +81,7 @@ export default function Internships() {
     </button>)}
    </div>
    <div className="internship-catalogue" id="internship-catalogue">
-    <div className="internship-section-heading"><span>THE INTERNSHIP CATALOGUE</span><h3>65 paths to practical experience</h3><p>Search, filter and compare programme durations and standard launch fees.</p></div>
+    <div className="internship-section-heading"><span>THE INTERNSHIP CATALOGUE</span><h3>65 paths to practical experience</h3><p>Search, filter and compare programme durations. Every programme has the same flat fee.</p></div>
     <div className="internship-controls">
      <label className="internship-search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search by course name..." /></label>
      <select value={category} onChange={e=>setCategory(e.target.value)}><option value="All">All categories</option>{groups.map(g=><option key={g.name}>{g.name}</option>)}</select>
@@ -89,7 +89,7 @@ export default function Internships() {
      <select value={level} onChange={e=>setLevel(e.target.value)}><option value="All">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
      <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Recommended order</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A to Z</option></select>
     </div>
-    <div className="internship-result-line"><strong>{filtered.length} programmes</strong><span>Regular internship launch pricing</span></div>
+    <div className="internship-result-line"><strong>{filtered.length} programmes</strong><span>Flat fee: ₹2,000 per programme</span></div>
     <div className="internship-course-grid">
      {filtered.map((course,i)=><article className="internship-course-card" key={course.name}>
       <div className="internship-course-card-top"><span>{course.group==='IT Internships'?'TECHNOLOGY':course.group==='Non-IT Internships'?'BUSINESS & CREATIVE':'HEALTHCARE EDUCATION'}</span><small>#{String(i+1).padStart(2,'0')}</small></div>
@@ -100,7 +100,7 @@ export default function Internships() {
      </article>)}
     </div>
     {filtered.length===0&&<div className="internship-empty">No courses match those filters. Try a different search.</div>}
-    <p className="internship-pricing-note">Standard launch fees: 1 Month {money(1499)} · 2 Months {money(2499)} · 3 Months {money(3499)} · 6 Months {money(5999)}. Total payable amount is shown before enrolment; taxes, if applicable, will be disclosed separately. No hidden fees or unapproved discounts.</p>
+    <p className="internship-pricing-note">Flat pricing: every internship and every Golden Career Programme costs ₹2,000, regardless of duration. Total payable amount and any applicable taxes will be disclosed before enrolment.</p>
    </div>
    <div className="golden-series" id="golden-career-series">
     <div className="golden-heading"><span><Crown size={17}/> THE GOLDEN CAREER SERIES</span><h3>Three programmes. One stronger next step.</h3><p>Focused career development, placement preparation and independent-work skills in a distinctive premium learning series.</p></div>
