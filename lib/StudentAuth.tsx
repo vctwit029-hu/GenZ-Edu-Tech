@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, GraduationCap, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { supabase } from './supabaseClient';
-import './student-auth.css';
+import '../student-auth.css';
 
 type Mode = 'login' | 'register';
 
