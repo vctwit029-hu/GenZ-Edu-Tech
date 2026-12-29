@@ -9,6 +9,7 @@ import founderPhoto from './assets/founder-megadharshini.png';
 import ThreeHero from './ThreeHero';
 import Internships from './Internships';
 import './index.css';
+import StudentAuth from './lib/StudentAuth';
 
 const PHONE = '916369216076';
 const EMAIL = 'genzedutech01@gmail.com';
@@ -139,6 +140,7 @@ export default function App() {
   const navLinks = [
     ['About', '#about'],
     ['Courses', '#courses'],
+    ['Student Portal', '#student-portal'],
     ['Internships', '#internships'],
     ['CRT', '#crt'],
     ['Why Us', '#why-us'],
@@ -603,6 +605,8 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      <StudentAuth />
     </main>
 
     <footer className="site-footer">
