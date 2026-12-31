@@ -1,10 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowRight, BookOpen, GraduationCap, LoaderCircle, LockKeyhole, Mail, Phone, UserRound } from 'lucide-react';
+import { ArrowRight, BookOpen, GraduationCap, KeyRound, LoaderCircle, LockKeyhole, Mail, Phone, UserRound } from 'lucide-react';
 import { supabase } from './supabaseClient';
 import '../student-auth.css';
 
 type Mode = 'login' | 'register';
+type Enrollment = {
+  id: string;
+  course_id: string;
+  started_at: string;
+  expires_at: string;
+  status: string;
+  courses?: { title: string; category: string } | null;
+};
 
 export default function StudentAuth() {
   const [mode, setMode] = useState<Mode>('login');
@@ -16,20 +24,65 @@ export default function StudentAuth() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  const [signedInUserId, setSignedInUserId] = useState<string | null>(null);
+  const [accessCode, setAccessCode] = useState('');
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+  const [loadingEnrollments, setLoadingEnrollments] = useState(false);
+  const [redeeming, setRedeeming] = useState(false);
+
+  const refreshEnrollments = async (userId: string) => {
+    setLoadingEnrollments(true);
+    const { data, error: enrollmentError } = await supabase
+      .from('enrollments')
+      .select('id, course_id, started_at, expires_at, status, courses(title, category)')
+      .eq('student_id', userId)
+      .order('started_at', { ascending: false });
+    if (enrollmentError) setError(enrollmentError.message);
+    else setEnrollments((data ?? []) as unknown as Enrollment[]);
+    setLoadingEnrollments(false);
+  };
 
   useEffect(() => {
     let alive = true;
     supabase.auth.getSession().then(({ data }) => {
-      if (alive) setSignedInEmail(data.session?.user.email ?? null);
+      if (alive) { setSignedInEmail(data.session?.user.email ?? null); setSignedInUserId(data.session?.user.id ?? null); }
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setSignedInEmail(session?.user.email ?? null);
+      setSignedInUserId(session?.user.id ?? null);
     });
     return () => {
       alive = false;
       listener.subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (signedInUserId) void refreshEnrollments(signedInUserId);
+    else setEnrollments([]);
+  }, [signedInUserId]);
+
+  const redeemCode = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!accessCode.trim()) return;
+    setRedeeming(true);
+    setError('');
+    setMessage('');
+    try {
+      const { data, error: redeemError } = await supabase.rpc('redeem_course_access_code', {
+        p_code: accessCode.trim().toUpperCase(),
+      });
+      if (redeemError) throw redeemError;
+      const result = data as { course_title?: string; expires_at?: string };
+      setMessage(`Access activated for ${result.course_title ?? 'your course'}. Your three-month access period has started.`);
+      setAccessCode('');
+      if (signedInUserId) await refreshEnrollments(signedInUserId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not redeem this code. Please check it and try again.');
+    } finally {
+      setRedeeming(false);
+    }
+  };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -58,7 +111,7 @@ export default function StudentAuth() {
           password,
         });
         if (authError) throw authError;
-        setMessage('You are signed in. Your student learning area will be available here as we complete the course portal.');
+        setMessage('You are signed in. Enter the access code for the course you purchased.');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
@@ -72,7 +125,7 @@ export default function StudentAuth() {
     setError('');
     const { error: authError } = await supabase.auth.signOut();
     if (authError) setError(authError.message);
-    else setMessage('You have signed out.');
+    else { setMessage('You have signed out.'); setSignedInUserId(null); setEnrollments([]); }
     setBusy(false);
   };
 
@@ -97,12 +150,37 @@ export default function StudentAuth() {
               <span className="student-auth-label">STUDENT ACCOUNT</span>
               <h3>Welcome back!</h3>
               <p>You are signed in as <strong>{signedInEmail}</strong>.</p>
-              {message && <div className="student-auth-message">{message}</div>}
-              {error && <div className="student-auth-error">{error}</div>}
+              <div className="student-course-access">
+                <h4><KeyRound size={17} /> Activate a course</h4>
+                <p>Each access code unlocks only the one course assigned to it. A separate code is required for every additional course.</p>
+                <form onSubmit={redeemCode}>
+                  <label className="student-auth-field">
+                    <span>Course access code</span>
+                    <div><KeyRound size={18} /><input value={accessCode} onChange={e => setAccessCode(e.target.value.toUpperCase())} placeholder="Enter your course code" required minLength={6} maxLength={128} autoComplete="off" /></div>
+                  </label>
+                  <button className="student-auth-submit" type="submit" disabled={redeeming || !accessCode.trim()}>
+                    {redeeming ? <LoaderCircle className="spin" size={18} /> : <>Redeem course code <ArrowRight size={18} /></>}
+                  </button>
+                </form>
+              </div>
+              <div className="student-enrolled-courses">
+                <h4>Your enrolled courses</h4>
+                {loadingEnrollments ? <p>Loading your course access…</p> : enrollments.length === 0 ? (
+                  <p>No course is activated yet. Redeem the access code supplied for your course.</p>
+                ) : enrollments.map(enrollment => (
+                  <article className="student-enrollment-card" key={enrollment.id}>
+                    <strong>{enrollment.courses?.title ?? 'Your course'}</strong>
+                    <span>{enrollment.courses?.category ?? 'Course'} · {enrollment.status}</span>
+                    <small>Access until {new Date(enrollment.expires_at).toLocaleDateString('en-IN')}</small>
+                  </article>
+                ))}
+              </div>
+              {message && <div className="student-auth-message" role="status">{message}</div>}
+              {error && <div className="student-auth-error" role="alert">{error}</div>}
               <button className="student-auth-submit" type="button" onClick={signOut} disabled={busy}>
                 {busy ? <LoaderCircle className="spin" size={18} /> : null} Sign out
               </button>
-              <p className="student-auth-footnote">Your course dashboard will appear here once course access and module progression are connected.</p>
+              <p className="student-auth-footnote">A course code cannot be used to unlock a different course. Keep each course code private.</p>
             </div>
           ) : (
             <>
