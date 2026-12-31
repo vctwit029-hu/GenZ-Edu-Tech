@@ -134,7 +134,8 @@ export default function StudentAuth() {
           password,
         });
         if (authError) throw authError;
-        setMessage('You are signed in. Enter the access code for the course you purchased.');
+        setMessage('You are signed in. Checking your assigned courses and sending any available course-specific access codes to your email…');
+        await checkAssignedCourse();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
