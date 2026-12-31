@@ -113,6 +113,11 @@ export default function StudentAuth() {
               <span className="student-auth-label">{mode === 'login' ? 'WELCOME BACK' : 'JOIN GENZ EDU TECH'}</span>
               <h3>{mode === 'login' ? 'Student sign in' : 'Create your student account'}</h3>
               <p className="student-auth-subtitle">{mode === 'login' ? 'Enter your registered email and password.' : 'Register with your name, phone number, email and a secure password.'}</p>
+              {mode === 'register' && (
+                <div className="student-auth-message" role="note">
+                  A confirmation email is sent for your first registration with this email address. Registering again with the same email will not send another confirmation email. After confirming, return here and sign in. Need help? Contact <a href="mailto:genzedutech01@gmail.com">genzedutech01@gmail.com</a>.
+                </div>
+              )}
               <form onSubmit={submit}>
                 {mode === 'register' && (
                   <>
