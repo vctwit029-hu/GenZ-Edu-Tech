@@ -91,6 +91,15 @@ export default function App() {
   });
 
   useEffect(() => {
+    // Supabase email confirmation returns with ?portal=1 so its auth callback
+    // does not conflict with a URL hash. Bring the student form into view.
+    if (new URLSearchParams(window.location.search).get('portal') !== '1') return;
+    window.requestAnimationFrame(() => {
+      document.getElementById('student-portal')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, []);
+
+  useEffect(() => {
     try { localStorage.setItem('genz-theme', darkMode ? 'dark' : 'light'); } catch {}
   }, [darkMode]);
 
