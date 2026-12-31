@@ -43,7 +43,7 @@ export default function StudentAuth() {
           password,
           options: {
             data: { full_name: fullName.trim(), phone_number: phoneNumber.trim(), account_type: 'student' },
-            emailRedirectTo: `${window.location.origin}/#student-portal`,
+            emailRedirectTo: `${window.location.origin}/?portal=1`,
           },
         });
         if (authError) throw authError;
