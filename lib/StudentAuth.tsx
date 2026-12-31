@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { ArrowRight, BookOpen, GraduationCap, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { supabase } from './supabaseClient';
 import '../student-auth.css';
@@ -39,7 +40,10 @@ export default function StudentAuth() {
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { full_name: fullName.trim(), account_type: 'student' } },
+          options: {
+            data: { full_name: fullName.trim(), account_type: 'student' },
+            emailRedirectTo: `${window.location.origin}/#student-portal`,
+          },
         });
         if (authError) throw authError;
         if (data.session) {
