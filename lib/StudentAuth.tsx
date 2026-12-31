@@ -5,6 +5,9 @@ import { supabase } from './supabaseClient';
 import '../student-auth.css';
 
 type Mode = 'login' | 'register';
+type Student = { id: string; full_name: string | null; email: string | null; phone_number: string | null };
+type Course = { id: string; title: string; category: string; is_published: boolean };
+type CourseAssignment = { id: string; status: string; created_at: string; email_sent_at: string | null; profiles?: { full_name: string | null; email: string | null } | null; courses?: { title: string } | null };
 type Enrollment = {
   id: string;
   course_id: string;
@@ -29,6 +32,14 @@ export default function StudentAuth() {
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [loadingEnrollments, setLoadingEnrollments] = useState(false);
   const [redeeming, setRedeeming] = useState(false);
+  const [role, setRole] = useState('student');
+  const [students, setStudents] = useState<Student[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [assignments, setAssignments] = useState<CourseAssignment[]>([]);
+  const [selectedStudent, setSelectedStudent] = useState('');
+  const [selectedCourse, setSelectedCourse] = useState('');
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [assigning, setAssigning] = useState(false);
 
   const refreshEnrollments = async (userId: string) => {
     setLoadingEnrollments(true);
@@ -145,6 +156,51 @@ export default function StudentAuth() {
 
         <div className="student-auth-card">
           {signedInEmail ? (
+            role === 'admin' ? (
+              <div className="student-auth-success">
+                <div className="student-auth-icon"><GraduationCap size={25} /></div>
+                <span className="student-auth-label">ADMINISTRATION</span>
+                <h3>Student course assignments</h3>
+                <p>Signed in as <strong>{signedInEmail}</strong>. Assign one course to a student; the code is emailed after their account email is confirmed.</p>
+                <div className="student-course-access">
+                  <h4>Assign a course</h4>
+                  <form onSubmit={assignCourse}>
+                    <label className="student-auth-field"><span>Student</span>
+                      <select value={selectedStudent} onChange={e => setSelectedStudent(e.target.value)} required>
+                        <option value="">Select a student</option>
+                        {students.map(student => <option key={student.id} value={student.id}>{student.full_name || 'Unnamed student'} — {student.email || 'No email'}</option>)}
+                      </select>
+                    </label>
+                    <label className="student-auth-field"><span>Course</span>
+                      <select value={selectedCourse} onChange={e => setSelectedCourse(e.target.value)} required>
+                        <option value="">Select one course</option>
+                        {courses.map(course => <option key={course.id} value={course.id}>{course.title} ({course.category}){course.is_published ? '' : ' — content setup pending'}</option>)}
+                      </select>
+                    </label>
+                    <button className="student-auth-submit" type="submit" disabled={assigning || !selectedStudent || !selectedCourse}>
+                      {assigning ? <LoaderCircle className="spin" size={18} /> : <>Assign course <ArrowRight size={18} /></>}
+                    </button>
+                  </form>
+                </div>
+                <div className="student-enrolled-courses">
+                  <h4>Registered students ({students.length})</h4>
+                  {students.map(student => <article className="student-enrollment-card" key={student.id}>
+                    <strong>{student.full_name || 'Name not provided'}</strong>
+                    <span>{student.email} · {student.phone_number || 'Phone not provided'}</span>
+                  </article>)}
+                  <h4>Recent course assignments</h4>
+                  {assignments.length === 0 ? <p>No course assignments yet.</p> : assignments.map(item => <article className="student-enrollment-card" key={item.id}>
+                    <strong>{item.profiles?.full_name || item.profiles?.email || 'Student'} — {item.courses?.title || 'Course'}</strong>
+                    <span>Status: {item.status.replaceAll('_', ' ')}</span>
+                    {item.email_sent_at && <small>Code email sent {new Date(item.email_sent_at).toLocaleString('en-IN')}</small>}
+                  </article>)}
+                  {adminLoading && <p>Refreshing admin records…</p>}
+                </div>
+                {message && <div className="student-auth-message" role="status">{message}</div>}
+                {error && <div className="student-auth-error" role="alert">{error}</div>}
+                <button className="student-auth-submit" type="button" onClick={signOut} disabled={busy}>Sign out</button>
+              </div>
+            ) : (
             <div className="student-auth-success">
               <div className="student-auth-icon"><GraduationCap size={25} /></div>
               <span className="student-auth-label">STUDENT ACCOUNT</span>
@@ -182,6 +238,7 @@ export default function StudentAuth() {
               </button>
               <p className="student-auth-footnote">A course code cannot be used to unlock a different course. Keep each course code private.</p>
             </div>
+            )
           ) : (
             <>
               <div className="student-auth-tabs" role="tablist" aria-label="Student account">
