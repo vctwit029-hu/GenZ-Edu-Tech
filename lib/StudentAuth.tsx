@@ -40,6 +40,7 @@ export default function StudentAuth() {
   const [selectedCourse, setSelectedCourse] = useState('');
   const [adminLoading, setAdminLoading] = useState(false);
   const [assigning, setAssigning] = useState(false);
+  const [checkingAssignment, setCheckingAssignment] = useState(false);
 
   const refreshEnrollments = async (userId: string) => {
     setLoadingEnrollments(true);
@@ -72,6 +73,17 @@ export default function StudentAuth() {
     if (signedInUserId) void refreshEnrollments(signedInUserId);
     else setEnrollments([]);
   }, [signedInUserId]);
+
+  const checkAssignedCourse = async () => {
+    setCheckingAssignment(true);
+    setError('');
+    setMessage('Checking for a course assigned by GENZ EDU TECH…');
+    const { data, error: invokeError } = await supabase.functions.invoke('issue-assigned-course-codes');
+    if (invokeError) setError(invokeError.message);
+    else if (data?.error) setError(data.error);
+    else setMessage(data?.message || 'No pending assigned course codes were found.');
+    setCheckingAssignment(false);
+  };
 
   const redeemCode = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -208,6 +220,10 @@ export default function StudentAuth() {
               <p>You are signed in as <strong>{signedInEmail}</strong>.</p>
               <div className="student-course-access">
                 <h4><KeyRound size={17} /> Activate a course</h4>
+                <p>If an administrator has assigned a course to your confirmed account, check here to receive its access code by email.</p>
+                <button className="student-auth-submit" type="button" onClick={checkAssignedCourse} disabled={checkingAssignment}>
+                  {checkingAssignment ? <LoaderCircle className="spin" size={18} /> : <>Check assigned course email <Mail size={18} /></>}
+                </button>
                 <p>Each access code unlocks only the one course assigned to it. A separate code is required for every additional course.</p>
                 <form onSubmit={redeemCode}>
                   <label className="student-auth-field">
