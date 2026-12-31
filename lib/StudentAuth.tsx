@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowRight, BookOpen, GraduationCap, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react';
+import { ArrowRight, BookOpen, GraduationCap, LoaderCircle, LockKeyhole, Mail, Phone, UserRound } from 'lucide-react';
 import { supabase } from './supabaseClient';
 import '../student-auth.css';
 
@@ -9,6 +9,7 @@ type Mode = 'login' | 'register';
 export default function StudentAuth() {
   const [mode, setMode] = useState<Mode>('login');
   const [fullName, setFullName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,7 +42,7 @@ export default function StudentAuth() {
           email: email.trim(),
           password,
           options: {
-            data: { full_name: fullName.trim(), account_type: 'student' },
+            data: { full_name: fullName.trim(), phone_number: phoneNumber.trim(), account_type: 'student' },
             emailRedirectTo: `${window.location.origin}/#student-portal`,
           },
         });
@@ -111,13 +112,19 @@ export default function StudentAuth() {
               </div>
               <span className="student-auth-label">{mode === 'login' ? 'WELCOME BACK' : 'JOIN GENZ EDU TECH'}</span>
               <h3>{mode === 'login' ? 'Student sign in' : 'Create your student account'}</h3>
-              <p className="student-auth-subtitle">{mode === 'login' ? 'Enter your registered email and password.' : 'Register with your name, email and a secure password.'}</p>
+              <p className="student-auth-subtitle">{mode === 'login' ? 'Enter your registered email and password.' : 'Register with your name, phone number, email and a secure password.'}</p>
               <form onSubmit={submit}>
                 {mode === 'register' && (
-                  <label className="student-auth-field">
-                    <span>Full name</span>
-                    <div><UserRound size={18} /><input value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" placeholder="Your full name" required minLength={2} /></div>
-                  </label>
+                  <>
+                    <label className="student-auth-field">
+                      <span>Full name</span>
+                      <div><UserRound size={18} /><input value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" placeholder="Your full name" required minLength={2} /></div>
+                    </label>
+                    <label className="student-auth-field">
+                      <span>Phone number</span>
+                      <div><Phone size={18} /><input type="tel" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} autoComplete="tel" placeholder="+91 98765 43210" required minLength={7} maxLength={20} /></div>
+                    </label>
+                  </>
                 )}
                 <label className="student-auth-field">
                   <span>Email address</span>
